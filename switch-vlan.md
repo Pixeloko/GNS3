@@ -8,10 +8,16 @@
 
 
 # Set up the switch 
+```bash
+# clean up previous config in priviledge mode (enable)
+erase startup-config
+delete flash:vlan.dat
+reload
+```
 *Within Fusion Ware VM, using alpine docker image*
 
 Pull image to create switch emulation
-```console
+```bash
 docker pull alpine
 docker run -it --name my-switch --privileged alpine
 ```
@@ -22,6 +28,7 @@ Add packages
 apk add bridge-utils iproute2 # brctl for create/handle bridge and iproute to create/modify interface + show MAC table
 ```
 
+# Configurations
 Configure the switch and its interface
 *requires to download a template (OpenvSwitch), commands start with ovs*
 ```bash
@@ -32,6 +39,46 @@ brctl addif switch0 eth0 | ovs vsctl add-port switch0 eth0 # add interface for t
 ip link set eth0 up
 ip link set eth0 up
 ip link set switch0 up
+```
+configure terminal
+```bash
+configure terminal #global config mode
+hostname newname
+line console 0 #(config-line) for line-configuration
+
+# set up a password
+password <your-password>
+username admin password <your-password>
+enable password <your-password> # password for enable mode
+enable secret <your-password> # less recommended
+enable algorithm-type <chosen-algo> secret <your-password>
+username <name> algorithm-type <chosen-alg> secret <your-password>
+service password-encryption # will encrypt every password that is plain text
+login
+
+# save the configuration NVRAM (≠running config RAM)
+copy running-config startup-config
+```
+
+configure interface
+```bash
+interface name
+description text-description
+duplex full|auto|half
+speed 100
+```
+
+port-security 
+```bash
+interface <name-interface>
+switchport mode access
+switchport port-security
+switchport port-security
+maximum 1
+switchport port-security
+mac-address sticky|dynamic|static
+switchport port-security
+violation shutdown|restrict|protect
 ```
 
 # Display information
@@ -44,6 +91,7 @@ show vlan (brief | id [10])
 show mac-address # add dynamic or static to only see mac address learnt with a specific mode
 show mac-address aging-time # after this indicated time, SW forget MAC address of a host which has gone silent
 show interfaces status
+show interfaces status err-disabled # find the reason
 show interface [interface] switchport # info about port mode
 show running-config all | include spanning-tree mode
 show spanning-tree vlan [1] (root) # show the priority of the root bridge + SPT protocol
@@ -64,6 +112,13 @@ show etherchannel [id] port-channel
 show interface [interface] etherchannel
 show Etherchannel load-balance
 show etherchannel [id] detail # show mode 
+show version
+? #show exec commands
+command ?
+show running-config | include password|secret
+enable secret? # display hash type
+enable algorithm-type ? #for secret config
+show port-security interface <name-interface>
 ```
 
 # SpanTree Protocol STP
