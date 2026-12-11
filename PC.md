@@ -1,5 +1,5 @@
 # VPC
-## PC ip adress configuration
+## PC ip address configuration
 ```console
 ip <address><cidr><gateway>
 ```
